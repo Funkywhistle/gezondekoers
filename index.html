@@ -29,9 +29,6 @@ label{display:block;font-size:13px;color:var(--mu);margin:8px 0 4px}
 .mini button.on.neu{background:var(--bd);border-color:var(--mu);color:var(--tx)}
 .mini button.on.pos{background:#d4ecdc;border-color:#2f7d5b;color:#14502f}
 .mini button.on.neg{background:#fbe3cf;border-color:#d98a4e;color:#7a4118}
-.mini button.on.zin{background:#d4ecdc;border-color:#2f7d5b;color:#14502f}.mini button.on.dr{background:#e1e7f2;border-color:#7d90b5;color:#27344f}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mini button.on.zin{background:#1f4a35;border-color:#5fc496;color:#bfeed6}:root:not([data-theme="light"]) .mini button.on.dr{background:#2a3347;border-color:#8fa3c7;color:#d4def0}}
-:root[data-theme="dark"] .mini button.on.zin{background:#1f4a35;border-color:#5fc496;color:#bfeed6}:root[data-theme="dark"] .mini button.on.dr{background:#2a3347;border-color:#8fa3c7;color:#d4def0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mini button.on.pos{background:#1f4a35;border-color:#5fc496;color:#bfeed6}:root:not([data-theme="light"]) .mini button.on.neg{background:#4a3322;border-color:#d99a63;color:#f4d3b4}}
 :root[data-theme="dark"] .mini button.on.pos{background:#1f4a35;border-color:#5fc496;color:#bfeed6}:root[data-theme="dark"] .mini button.on.neg{background:#4a3322;border-color:#d99a63;color:#f4d3b4}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg button.on:not(.neu):not(.pos):not(.neg){background:var(--ac2);color:var(--tx);border-color:var(--ac)}}
@@ -52,7 +49,7 @@ small{color:var(--mu)}
 #gl{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}#gl .card{width:100%;max-width:380px;margin:0}
 </style></head>
 <body><main id="app"></main>
-<nav><button data-t="v">Vandaag</button><button data-t="a">Alcohol</button><button data-t="p">Voortgang</button><button data-t="i">Instellingen</button></nav>
+<nav><button data-t="v">Vandaag</button><button data-t="p">Voortgang</button><button data-t="i">Instellingen</button></nav>
 <script>
 var DAG=["zo","ma","di","wo","do","vr","za"];
 function K(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -67,11 +64,6 @@ function gdone(d){return d.gd===true?(d.g?d.g.split(" + "):[]):(Array.isArray(d.
 function gnot(d){return Array.isArray(d.gn)?d.gn:[]}
 function goalsHtml(d){var dn=gdone(d),nt=gnot(d),s="";d.g.split(" + ").forEach(function(o,i){var y=dn.indexOf(o)>=0,n=nt.indexOf(o)>=0;s+='<div class="row" style="padding:4px 0"><span style="flex:1">'+esc(o)+'</span><div class="seg mini"><button data-g="'+i+'" data-v="1" class="'+(y?"on":"")+'">Gehaald</button><button data-g="'+i+'" data-v="0" class="'+(n?"on":"")+'">Niet gehaald</button></div></div>'});return s}
 function sec(t){return '<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);border-bottom:1px solid var(--bd);padding-bottom:4px;margin:20px 2px 10px">'+t+'</div>'}
-function alText(t,cur){var w=t.dag==="vandaag"?"Vandaag":"Op deze dag",g=["geen alcohol gedronken","1 glas gedronken","2 tot 3 glazen gedronken","4 tot 5 glazen gedronken","meer dan 5 glazen gedronken"],x=cur==null?w+" heb je bij alcohol nog niets ingevuld.":w+" heb je "+g[cur]+".";
- if(t.zin_in_alcohol_0_tot_10!=null)x+=" Je zin in alcohol was "+t.zin_in_alcohol_0_tot_10+" op 10.";
- var m=t.momenten.concat(t.redenen);if(m.length)x+=" Het speelde vooral rond: "+m.join(", ").toLowerCase()+".";
- return x}
-function alData(d){var cur=d.ac!=null?d.ac:(d.l&&d.a>0?(d.a<=1?1:d.a<=3?2:d.a<=5?3:4):null),ws=weekStats();return{cur:cur,t:{dag:sel===today?"vandaag":sel,glazen_op_deze_dag:cur==null?null:["geen","1","2 tot 3","4 tot 5","meer dan 5"][cur],zin_in_alcohol_0_tot_10:d.z==null?null:d.z,momenten:moments(d),redenen:reasons(d),toelichting:d.ct||""}}}
 var GK={mail:"",st:""};var SMP=null,SP=null,SL=null,SX={};
 var HT=document.documentElement.getAttribute("data-theme"),TH="auto";
 try{TH=localStorage.getItem("gezonde-koers-thema")||"auto"}catch(e){}
@@ -79,13 +71,14 @@ function applyTh(){var r=document.documentElement;if(TH==="light"||TH==="dark")r
 applyTh();
 function fmtSum(t){return esc(t).split("\n").map(function(l){return /^(Wat je hebt opgeschreven|Waar het goed gaat of je vordert|Waar verbetering mogelijk is):?$/.test(l.trim())?"<b>"+l.trim()+"</b>":l}).join("\n")}
 function scOn(c){return !S.sc||S.sc[c]!==0}
-var SCL=[["n","Notities"],["o","Ochtend"],["a","Alcohol"],["b","Beweging"],["w","Gewicht"],["p","Positieve dingen"],["g","Dagdoelen"]];
+var SCL=[["n","Notities"],["o","Ochtend"],["a","Alcohol"],["b","Beweging"],["w","Gewicht"],["p","Positieve dingen"],["g","Dagdoelen"],["m","Energie, slaapscore en bloeddruk"]];
 function sumData(k){var ds=k==="g"?[shift(today,-1)]:last(k==="w"?7:30),o=[];
  ds.forEach(function(dk){var d=S.days[dk];if(!d)return;var r={datum:dk};
-  if(scOn("n")){var n=(d.n||[]).map(function(e){var q={};if(e.dp)q.dagdeel=e.dp;if(e.m!=null)q.stemming=["niet lekker","oké","goed"][e.m];if(e.r&&e.r.length)q.speelt_mee=e.r.map(function(l){var z=e.rp&&e.rp[l];return l+" ("+(z==="+"?"positief":z==="-"?"negatief":"neutraal")+")"});if(e.x)q.tekst=e.x;return q}).filter(function(q){return q.tekst||q.stemming||q.speelt_mee});if(n.length)r.notities=n}
+  if(scOn("n")){var n=(d.n||[]).map(function(e){var q={};if(e.dp)q.dagdeel=e.dp;if(e.m!=null){if(e.q)q.terugblik_dag=["minder","gewoon","fijn"][e.m];else q.stemming=["niet lekker","oké","goed"][e.m]}if(e.r&&e.r.length)q.speelt_mee=e.r.map(function(l){var z=e.rp&&e.rp[l];return l+" ("+(z==="+"?"positief":z==="-"?"negatief":"neutraal")+")"});if(e.x)q.tekst=e.x;return q}).filter(function(q){return q.tekst||q.stemming||q.terugblik_dag||q.speelt_mee});if(n.length)r.notities=n}
   if(scOn("o")){var mo=d.mo||{};if(mo.s!=null)r.slaap=["slecht","redelijk","goed"][mo.s];if(mo.f!=null)r.fit=["moe","gaat wel","fit"][mo.f];if(mo.o)r.oor_last=["geen","wat","veel"][mo.o]}
-  if(scOn("a")){if(d.l)r.alcohol_glazen=d.a;if(d.z!=null)r.zin_in_alcohol_0_tot_10=d.z;var mm=moments(d),rr=reasons(d);if(mm.length)r.alcohol_momenten=mm;var zz=zmom(d);if(zz.length)r.alcohol_momenten_zin_niet_gedronken=zz;if(rr.length)r.alcohol_redenen=rr;if(d.ct)r.alcohol_toelichting=d.ct}
+  if(scOn("a")){if(aok(dk))r.alcohol_glazen=d.a;else if(d.dk)r.alcohol='gedronken, aantal onbekend';if(d.z!=null)r.zin_in_alcohol_0_tot_10=d.z;var mm=moments(d),rr=reasons(d);if(mm.length)r.alcohol_momenten=mm;var zz=zmom(d);if(zz.length)r.alcohol_momenten_zin_niet_gedronken=zz;if(rr.length)r.alcohol_redenen=rr;if(d.ct)r.alcohol_toelichting=d.ct}
   if(scOn("b")){if(d.m>0){r.beweging_minuten=d.m;r.beweging_soort=d.t;if(d.p!=null)r.lijf_en_gewrichten=["goed","wat moeizaam","wat pijnlijk"][d.p]}if(d.pn)r.beweging_toelichting=d.pn}
+  if(scOn("m")){if(d.en!=null)r.energie=["weinig","gewoon","veel"][d.en];if(d.ss!=null)r.slaapscore_0_tot_100=d.ss;if(d.bp&&d.bp[0]&&d.bp[1])r.bloeddruk=d.bp.join("/")}
   if(scOn("w")&&d.w)r.gewicht_kg=d.w;
   if(scOn("p")){var ps=(Array.isArray(d.pos)?d.pos:[]).filter(Boolean);if(ps.length)r.positieve_dingen=ps}
   if(scOn("g")&&d.g){r.dagdoel=d.g;var gd=gdone(d);if(gd.length)r.dagdoel_gehaald=gd}
@@ -102,39 +95,42 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function last(n){var o=[];for(var i=n-1;i>=0;i--)o.push(shift(today,-i));return o}
 function mmOpts(v){var s="",a=[];for(var i=0;i<=16;i++)a.push(i*15);if(v&&a.indexOf(v)<0){a.push(v);a.sort(function(x,y){return x-y})}a.forEach(function(m){s+='<option value="'+m+'"'+((v||0)===m?" selected":"")+'>'+(m===0?"Geen":m>=60?(Math.floor(m/60)+" u"+(m%60?" "+(m%60)+" min":"")):m+" min")+'</option>'});return s}
 var CH=["Geen alcohol","Sportschool","30 min wandelen of fietsen","Hardlopen","Saxofoon spelen","Gitaar spelen"],dr={m:null,r:[],rp:{},x:"",h:false},RS=["Werk","Nachtrust","Lichaam","Lichaamsbeeld","Verbonden voelen","Stress","Seks"];
-function dm(d){var a=(d.n||[]).filter(function(e){return e.m!=null});if(a.length)return a.reduce(function(n,e){return n+e.m},0)/a.length;return d.s==null?null:d.s}
+function dm(d){var qx=qi(d);if(qx>=0&&d.n[qx].m!=null)return d.n[qx].m;var a=(d.n||[]).filter(function(e){return e.m!=null});if(a.length)return a.reduce(function(n,e){return n+e.m},0)/a.length;return d.s==null?null:d.s}
 var MO=["5 in de klok","Tijdens koken","Tijdens avondeten","Na het avondeten","Avond op de bank","Uit eten / terras","Thuis aan het werk","Anders"],RE=["Craving","Gewoonte","Stress of vermoeidheid","Onrustig voelen","Verveling","Ontspannen","Beloning","Gezelligheid","Anders"];
 function cbase(d){var a=Array.isArray(d.cs)?d.cs:(d.c?[d.c]:[]);return a.map(function(x){return x==="Borrel / sociaal"?"5 in de klok":x})}
 function zmom(d){return (Array.isArray(d.zm)?d.zm:[]).filter(function(x){return MO.indexOf(x)>=0})}
 function moments(d){return cbase(d).filter(function(x){return MO.indexOf(x)>=0})}
 function reasons(d){var a=Array.isArray(d.rs)?d.rs.slice():[];if(d.k===0&&a.indexOf("Craving")<0)a.push("Craving");if(d.k===2&&a.indexOf("Gewoonte")<0)a.push("Gewoonte");cbase(d).forEach(function(x){if(x!=="Anders"&&MO.indexOf(x)<0&&RE.indexOf(x)>=0&&a.indexOf(x)<0)a.push(x)});return a}
-function mig(d){var rs=reasons(d);d.cs=moments(d);d.rs=rs;d.k=null}
-var DEF=["Potje schaken","Potje Tetris","Gitaar spelen","Rondje wandelen","Lekker gerecht uitzoeken"];
-function alts(){return Array.isArray(S.alt)?S.alt.map(function(x){return x==="Lekker gerechten uitzoeken"?"Lekker gerecht uitzoeken":x}):DEF}
-function altHtml(){var a=alts();if(!a.length)return "<small>Drink een groot glas water of ga even naar buiten.</small>";return "<small>"+a.map(function(x){return "• "+esc(x)}).join("<br>")+"</small>"}
-var WT=null,wti=null;
-function wOpen(){clearInterval(wti);WT={step:0,type:null,end:0,res:null};wDraw()}
-function wClose(){clearInterval(wti);WT=null;var o=document.getElementById("wb");if(o)o.remove()}
-function wTick(){if(!WT||WT.step!==1)return;var r=Math.max(0,WT.end-Date.now()),c=$("wc");if(c)c.textContent=Math.floor(r/60000)+":"+String(Math.floor(r/1000)%60).padStart(2,"0");if(r<=0){clearInterval(wti);WT.step=2;wDraw()}}
-function wDraw(){var o=document.getElementById("wb");if(!o){o=document.createElement("div");o.id="wb";o.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px 40px";document.body.appendChild(o)}
- var h='<div style="max-width:520px;margin:0 auto">',B='class="btn" style="width:100%;margin-bottom:8px;text-align:left"';
- if(WT.step===0){h+='<h1>Even stilstaan</h1><p class="sub">Je hebt zin in alcohol. Wat is het eigenlijk?</p>';[0,2,1].forEach(function(i){var n=["Craving","Weet ik niet","Gewoonte"][i];h+='<button '+B+' data-w="'+i+'"><b>'+n+'</b><br><small>'+["Een echte drang of hunkering","Ik weet niet wat het is","Automatisch, zonder erbij na te denken"][i]+'</small></button>'});h+='<button class="btn" id="wx" style="width:100%">Annuleren</button>'}
- else if(WT.step===1){h+=(WT.type===2?'<h1>Dit is een gewoonte</h1><p class="sub">Wat kun je nu in plaats daarvan doen?</p>':'<h1>Wacht 10 minuten</h1><div class="big" id="wc" style="font-size:56px;margin:16px 0"></div>')+(WT.type!==2?'<div class="card"><h2>Hoe sterk is de drang?</h2><div class="row"><input id="wz" type="range" min="0" max="10" step="1" style="padding:0;border:0;background:none" value="'+(day(today).z==null?0:day(today).z)+'"><b id="wzv" style="min-width:30px;text-align:right">'+(day(today).z==null?"–":day(today).z)+'</b></div><small>0 = geen zin, 10 = heel sterke drang.</small></div>':'')+'<div class="card"><h2>Probeer ondertussen</h2>'+altHtml()+'</div><button class="btn" id="ws" style="width:100%">Ik wil nu kiezen</button><div class="row" style="margin-top:8px;gap:8px"><button class="btn" id="wb0" style="flex:1">← Terug</button><button class="btn" id="wx2" style="flex:1">Annuleren</button></div>'}
- else if(WT.step===2){h+='<h1>Hoe gaat het nu?</h1><p class="sub">Je hebt even stilgestaan. Wat kies je?</p><button '+B+' data-r="over"><b>'+(WT.type===2?"Ik doe iets anders":"De zin is voorbijgegaan")+'</b></button><button '+B+' data-r="drink"><b>Ik drink toch iets</b></button><div class="row" style="margin-top:8px;gap:8px"><button class="btn" id="wb0" style="flex:1">← Terug</button><button class="btn" id="wx2" style="flex:1">Annuleren</button></div>'}
- else{var n=(S.waits||[]).filter(function(w){return w.r==="over"&&ok(w.k)}).length;h+='<h1>'+(WT.res==="over"?"Goed gedaan":"Dat is oké")+'</h1><p class="sub">'+(WT.res==="over"?(WT.type===2?"Je hebt het automatisme doorbroken. Tot nu toe: ":"Je hebt een drang laten voorbijgaan. Tot nu toe: ")+n+" keer.":"Er is geen oordeel. Vul je glas straks in bij Glazen alcohol, zodat je overzicht klopt.")+'</p><button class="btn" id="wu" style="width:100%;margin-bottom:8px">Verkeerd gekozen? Terug</button><button class="btn pri" id="wd" style="width:100%">Sluiten</button>'}
- o.innerHTML=h+'</div>';
- o.querySelectorAll("[data-w]").forEach(function(b){b.onclick=function(){WT.type=+b.dataset.w;WT.step=1;WT.end=Date.now()+600000;wDraw();clearInterval(wti);if(WT.type!==2){wti=setInterval(wTick,500);wTick()}}});
- if($("wx"))$("wx").onclick=wClose;
- if($("wx2"))$("wx2").onclick=wClose;
- if($("wb0"))$("wb0").onclick=function(){clearInterval(wti);WT.step=0;wDraw()};
- if($("wu"))$("wu").onclick=function(){(S.waits||[]).pop();save();WT.step=2;wDraw()};
- if($("wz")){$("wz").oninput=function(){$("wzv").textContent=this.value};$("wz").onchange=function(){var d=day(today);d.z=+this.value;d.l=true;WT.z=+this.value;save()}}
- if($("ws"))$("ws").onclick=function(){clearInterval(wti);WT.step=2;wDraw()};
- o.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){var t=new Date();(S.waits=S.waits||[]).push({k:today,t:String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0"),y:WT.type,z:WT.z==null?null:WT.z,r:b.dataset.r});save();WT.res=b.dataset.r;WT.step=3;wDraw()}});
- if($("wd"))$("wd").onclick=function(){wClose();render()}}
 function ok(k){return k>=(S.start||"2026-11-09")}
-function weekStats(){var ds=last(7),g=0,dry=0,mins=0;ds.forEach(function(k){var d=S.days[k];if(d&&d.l&&ok(k)){g+=d.a;if(d.a===0)dry++;mins+=d.m}});return{g:g,dry:dry,mins:mins}}
-function streak(){var n=0,k=today;if(!(S.days[k]&&S.days[k].l))k=shift(k,-1);while(ok(k)&&S.days[k]&&S.days[k].l&&S.days[k].a===0){n++;k=shift(k,-1)}return n}
+function aok(k){var d=S.days[k];return !!(d&&!(d.dk&&d.ac==null)&&d.l&&(d.ac!=null||d.a>0||k<"2027-01-01"))}
+function dry(k){return ok(k)&&aok(k)&&S.days[k].a===0}
+function drank(k){var d=S.days[k];return !!(d&&(d.dk||d.a>0))}
+function dd_(a,b){return Math.round((P(b)-P(a))/864e5)}
+function rng(a,b){var o=[];while(a<=b){o.push(a);a=shift(a,1)}return o}
+function per(){var p=S.stop;if(!p||!p.s)return null;var e=shift(p.s,p.n-1),ks=rng(p.s,today<e?today:e),g=ks.filter(function(k){return aok(k)&&!drank(k)}).length,w=ks.filter(drank).length;
+ return{s:p.s,n:p.n,e:e,nr:dd_(p.s,today)+1,g:g,w:w}}
+function dgn(n){return n+(n===1?" dag":" dagen")}
+function perHtml(){var p=per(),b='<div class="card" style="border-color:var(--ac)">';
+ if(!p)return b+'<h2>🌱 Een tijdje zonder alcohol</h2><label for="ps">Wanneer wil je beginnen?</label><input id="ps" type="date" value="'+today+'"><button class="btn pri" id="pgo" style="width:100%;margin-top:10px">Start 30 dagen</button><small style="display:block;margin-top:8px">Begin liefst over een paar dagen en meet tot die tijd alvast. Drink je bijna elke dag of veel? Overleg eerst met je huisarts, want plotseling stoppen kan gevaarlijk zijn.</small></div>';
+ if(p.nr<1)return b+'<h2>🌱 Je begint over '+dgn(1-p.nr)+'</h2><small>Start: '+dl(p.s)+'. Meet tot die tijd alvast je gewicht, bloeddruk en slaap. Dan kun je straks goed vergelijken.</small></div>';
+ var t=p.g+p.w,end=p.nr>p.n;
+ return b+'<h2>🌱 '+(end?"Je periode van "+p.n+" dagen is klaar":"Dag "+p.nr+" van "+p.n)+'</h2><div style="height:10px;background:var(--bd);border-radius:5px"><div style="height:10px;border-radius:5px;background:var(--ac);width:'+Math.round(p.g/p.n*100)+'%"></div></div><p style="margin:10px 0 0"><b>'+(t?p.g+" van de "+dgn(t)+" niet gedronken":"Vul vandaag je eerste dag in")+'</b></p>'+(p.w?'<small>Een dag wel gedronken wist niets uit. Je gaat gewoon verder.</small>':'')+(end?'<p style="margin:12px 0 4px"><b>Hoe wil je verder?</b></p><small>1. Kijk eerst wat het met je deed: gewicht, bloeddruk, energie en slaap.<br>2. Kies daarna rustig of je doorgaat. Vandaag hoeft dat nog niet.</small><button class="btn pri" id="pzie" style="width:100%;margin-top:10px">Bekijk begin en nu</button><button class="btn" id="pmore" style="width:100%;margin-top:8px">Nog 30 dagen erbij</button>':'')+'</div>'}
+function avg(ks,f){var a=ks.map(function(k){return S.days[k]?f(S.days[k]):null}).filter(function(v){return v!=null});return a.length?{v:a.reduce(function(x,y){return x+y},0)/a.length,n:a.length}:null}
+function bpF(i){return function(d){return d.bp&&d.bp[0]&&d.bp[1]?d.bp[i]:null}}
+function vgl(){var p=per();if(!p||p.nr<1)return "";var voor=rng(shift(p.s,-14),shift(p.s,-1)),wk1=rng(p.s,shift(p.s,6)),nu=last(7).filter(function(k){return k>=p.s});
+ var R=[["⚖️ Gewicht",[function(d){return d.w||null}]," kg","meting","metingen",1],["🩺 Bloeddruk",[bpF(0),bpF(1)],"","keer invullen","keer invullen",0],["🙂 Je dag",[dm]," van 2","dag","dagen",1],["⚡ Energie",[function(d){return d.en}]," van 2","dag","dagen",1],["😴 Slaapscore",[function(d){return d.ss}],"","nacht","nachten",0]];
+ var h='<div class="card"><h2>Begin en nu</h2>';
+ R.forEach(function(q){var A=function(ks){var x=q[1].map(function(f){return avg(ks,f)});return x[0]?{t:x.map(function(y){return q[5]?nl(y.v):Math.round(y.v)}).join("/")+q[2],n:x[0].n}:null},b=A(voor),first=!b;if(first)b=A(wk1);
+  var c=A(first?nu.filter(function(k){return k>shift(p.s,6)}):nu),cel=function(l,x){return '<div style="flex:1"><small>'+l+'</small><br><b>'+(x?x.t:"–")+'</b><br><small>'+(x?"uit "+x.n+" "+(x.n===1?q[3]:q[4]):"nog niet gemeten")+'</small></div>'};
+  h+='<div style="border-top:1px solid var(--bd);padding:8px 0"><div>'+q[0]+'</div><div class="row" style="align-items:flex-start">'+cel(first&&b?"Eerste week":"Vóór de start",b)+cel("Laatste 7 dagen",c)+'</div></div>'});
+ return h+'<small>Kijk naar weken, niet naar losse dagen. Je dag: 0 = minder, 1 = gewoon, 2 = fijn. Energie: 0 = weinig, 1 = gewoon, 2 = veel.</small></div>'}
+function notes(){var a=[];Object.keys(S.days).sort().reverse().forEach(function(k){(S.days[k].n||[]).slice().reverse().forEach(function(e){if(!e.x||!e.x.trim())return;var m=e.m==null?"":" · "+(e.q?["Minder","Gewoon","Fijn"]:["Niet lekker","Oké","Goed"])[e.m];a.push('<div style="border-top:1px solid var(--bd);padding:8px 0"><small>'+dl(k)+(e.t?" · "+e.t:"")+m+'</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(e.x)+'</div></div>')})});
+ return '<div class="card"><h2>📝 Mijn notities</h2>'+(a.length?a.slice(0,5).join("")+(a.length>5?'<details><summary style="cursor:pointer;padding:8px 0">Oudere notities ('+(a.length-5)+')</summary>'+a.slice(5).join("")+'</details>':""):'<small>Wat je bij de dagcheck schrijft, lees je hier terug.</small>')+'</div>'}
+function slaapW(){var h="";[0,1,2,3].forEach(function(i){var e=shift(today,-7*i),x=avg(rng(shift(e,-6),e),function(d){return d.ss});if(x)h+='<div class="row" style="border-top:1px solid var(--bd);padding:6px 0"><span>'+(i?fmt(shift(e,-6))+" t/m "+fmt(e):"Laatste 7 dagen")+'</span><span><b>'+Math.round(x.v)+'</b> <small>uit '+x.n+(x.n===1?" nacht":" nachten")+'</small></span></div>'});return '<div class="card"><h2>😴 Gemiddelde slaapscore</h2>'+(h||'<small>Vul een slaapscore in, dan zie je hier je gemiddelde per week.</small>')+'</div>'}
+function bpMsg(d){var b=d.bp;if(!b||(!b[0]&&!b[1]))return "";if(!b[0]||!b[1])return "Vul beide getallen van je bloeddruk in.";if(b[0]<=b[1])return "Klopt dit? Het eerste getal hoort hoger te zijn.";
+ if(b[0]>=180||b[1]>=110)return "Dit is hoog. Rust 5 minuten en meet opnieuw. Blijft het zo hoog? Bel vandaag je huisarts. Bij pijn op de borst, benauwdheid, verwardheid, of problemen met praten, zien of bewegen: bel 112.";return ""}
+function weekStats(){var ds=last(7),g=0,dr_=0,mins=0;ds.forEach(function(k){var d=S.days[k];if(d&&d.l&&ok(k)){g+=d.a;if(dry(k))dr_++;mins+=d.m}});return{g:g,dry:dr_,mins:mins}}
+function bestRun(){var b=0,n=0,p=null;Object.keys(S.days).filter(dry).sort().forEach(function(k){n=p&&shift(p,1)===k?n+1:1;if(n>b)b=n;p=k});return b}
 function weights(){return Object.keys(S.days).filter(function(k){return S.days[k].w}).sort().map(function(k){return{k:k,w:S.days[k].w}})}
 function painWarn(){var a=S.days[today],b=S.days[shift(today,-1)];return (a&&a.p>=1&&b&&b.p>=1)||(a&&a.p>=2)}
 function fmt(k){var d=P(k);return DAG[d.getDay()]+" "+d.getDate()+"-"+(d.getMonth()+1)}
@@ -142,30 +138,42 @@ function dl(k){var d=P(k);return ["zondag","maandag","dinsdag","woensdag","donde
 function nl(x){return String(Math.round(x*10)/10).replace(".",",")}
 
 function pk(a,z){var n=z||0;for(var i=0;i<today.length;i++)n+=today.charCodeAt(i);return a[n%a.length]}
-function bem(A){var ws=weekStats(),mx=S.goal.max,G=nl(ws.g);
- if(A){var st=streak(),dg=last(7).filter(function(k){return S.days[k]&&S.days[k].l&&ok(k)}).length;
-  if(!dg&&!st)return pk(["Dit is jouw plek om rustig te volgen hoe het gaat. Elke eerlijke invoer helpt, ook op lastige dagen.","Hier houd je bij hoe het gaat, op jouw tempo. Eerlijk invullen is al de helft.","Je hoeft hier niets te bewijzen. Gewoon bijhouden wat er speelt is een goed begin."],1);
-  if(st>=2)return pk([st+" alcoholvrije dagen op rij. Dat is echt een prestatie. Hou vast wat voor je werkt.","Al "+st+" dagen op rij zonder alcohol. Dat kost moeite en je doet het gewoon.",st+" dagen alcoholvrij achter elkaar. Je laat zien dat het kan."],2);
-  if(ws.g>mx)return pk(["Deze week zit je boven je doel: "+G+" van "+mx+" glazen. Dat mag je eerlijk zien. Perfect hoeft niet, een volgende alcoholvrije dag is al een stap.","Deze week ligt het aantal glazen hoger dan je doel ("+G+" van "+mx+"). Dat is informatie, geen oordeel. Morgen is een nieuwe kans.","Je zit deze week boven je doel ("+G+" van "+mx+"). Eerlijk bijhouden blijft waardevol en een nieuwe dag begint schoon."],3);
-  if(ws.dry>0)return pk(["Je hebt deze week al "+ws.dry+" alcoholvrije dag"+(ws.dry>1?"en":"")+" en zit op "+G+" van "+mx+" glazen. Je zit op koers.","Deze week al "+ws.dry+" alcoholvrije dag"+(ws.dry>1?"en":"")+". Met "+G+" van "+mx+" glazen lig je goed op schema.","Je ligt goed op koers: "+ws.dry+" alcoholvrije dag"+(ws.dry>1?"en":"")+" en "+G+" van "+mx+" glazen."],4);
-  return pk(["Je zit deze week binnen je doel ("+G+" van "+mx+" glazen). Elke alcoholvrije dag telt.","Binnen je weekdoel: "+G+" van "+mx+" glazen. Een prima week tot nu toe.","Je blijft deze week binnen je doel ("+G+" van "+mx+"). Elke alcoholvrije dag is extra winst."],5);}
+function bem(){var ws=weekStats();
  var dd=S.days[today],gt=dd&&dd.g?dd.g.split(" + ").length:0,pl=gt>1;
  if(gt&&gdone(dd).length===gt)return pk(["Je hebt je doel"+(pl?"en":"")+" van vandaag gehaald. Goed gedaan!","Alles van je lijstje voor vandaag is gelukt. Mooi!","Doel"+(pl?"en":"")+" gehaald. Geniet er even van."],6);
  var w=weights().filter(function(x){return ok(x.k)}),p=[],m=ws.mins,mv=S.goal.mv||150;
  if(w.length>1){var df=w[w.length-1].w-w[0].w,X=nl(Math.abs(df));p.push(df<-0.05?pk(["Je bent "+X+" kg lichter dan bij de start. Mooi, in een tempo dat je kunt volhouden.",X+" kg minder dan bij de start. Je bouwt dit rustig op en dat werkt.","Je staat "+X+" kg lager dan toen je begon. Goed bezig."],7):df>0.05?pk(["Je gewicht staat "+X+" kg hoger dan bij de start. Dat schommelt. Kijk naar de lijn over weken, niet over dagen.",X+" kg hoger dan bij de start. Een paar dagen zegt weinig, het gaat om het grotere beeld.","Je gewicht ligt "+X+" kg boven je startpunt. Dat kan van alles komen. De trend over weken telt."],8):pk(["Je gewicht is stabiel sinds de start.","Je gewicht staat stil sinds de start. Stabiel is ook een resultaat."],9))}
  p.push(m>=mv?pk(["Je hebt deze week "+m+" minuten bewogen: meer dan je doel van "+mv+" minuten.","Al "+m+" minuten beweging deze week, boven je doel van "+mv+". Sterk!","Met "+m+" minuten zit je deze week boven je doel van "+mv+". Goed bezig."],10):m>0?pk(["Je hebt deze week al "+m+" minuten bewogen. Elke wandeling of fietstocht telt.","Deze week staat de teller op "+m+" minuten beweging. Elke stap draagt bij.","Al "+m+" minuten beweging deze week. Stap voor stap."],11):pk(["Een korte wandeling of fietstocht van 15 minuten is een mooie start van de dag.","Een rondje buiten van 15 minuten is een mooi begin van de dag.","Een stukje wandelen of fietsen, al is het kort, maakt de dag meteen lichter."],12));
  return p.join(" ")}
+var MORE=false;
+function qi(d){var n=d.n||[];for(var i=n.length-1;i>=0;i--)if(n[i].q)return i;return -1}
+function dagcheck(d){var i=qi(d),md=i>=0?d.n[i].m:null,cur=d.ac!=null?d.ac:(d.l&&d.a>0?(d.a<=1?1:d.a<=3?2:d.a<=5?3:4):null),ja=!!(d.dk||d.a>0),nee=!ja&&aok(sel),left=(ja||nee?0:1)+(md==null?1:0)+(d.en==null?1:0),bp=d.bp||[],
+ b=function(at,v,on,t){return '<button '+at+'="'+v+'" aria-pressed="'+!!on+'" class="'+(on?"on":"")+'">'+t+'</button>'};
+ var h='<div class="card" style="border-color:var(--ac)"><h2>✅ Dagcheck</h2>';
+ h+='<label>🙂 Hoe was je dag?</label><div class="seg">';
+ [2,1,0].forEach(function(m){h+=b("data-dm",m,md===m,["Minder","Gewoon","Fijn"][m])});
+ h+='</div>'+'<label>⚡ Hoeveel energie had je'+(sel===today?" vandaag":"")+'?</label><div class="seg">';
+ [2,1,0].forEach(function(m){h+=b("data-en",m,d.en===m,["Weinig","Gewoon","Veel"][m])});
+ h+='</div><label>🍷 Heb je alcohol gedronken?</label><div class="seg">'+b("data-dk",0,nee,"Nee")+b("data-dk",1,ja,"Ja")+'</div>';
+ if(ja){h+='<label>Hoeveel glazen? (mag je overslaan)</label><div class="seg">';["1","2–3","4–5","Meer"].forEach(function(o,x){h+=b("data-ac",x+1,cur===x+1,o)});h+='</div>'}
+ h+='<label for="wy">📝 Wil je nog iets vertellen over '+(sel===today?"vandaag":"deze dag")+'? (mag leeg)</label><textarea id="wy" rows="3" maxlength="2000" placeholder="Wat viel je op?" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);font:inherit;color:var(--tx);resize:none;overflow:hidden">'+esc(i>=0?d.n[i].x||"":"")+'</textarea>';
+ h+='<p style="margin:14px 0 0"><b>'+(left?"Nog "+left+" van de 3 in te vullen":"✓ Klaar. Meer hoeft niet.")+'</b></p></div>';
+ h+='<div class="card"><h2>📏 Alleen als je hebt gemeten</h2><label for="ss">😴 Slaapscore van je Apple Watch (0–100)</label><input id="ss" type="number" inputmode="numeric" min="0" max="100" value="'+(d.ss==null?"":d.ss)+'">'
+ +'<label for="wt">⚖️ Gewicht in kg (1 keer per week is genoeg)</label><input id="wt" type="number" inputmode="decimal" step="0.1" value="'+(d.w||"")+'">'
+ +'<label for="b1">🩺 Bloeddruk (1 keer per week je gemiddelde uit Gezondheid)</label><div class="row"><input id="b1" type="number" inputmode="numeric" placeholder="Boven, bijv. 130" aria-label="Bovendruk" value="'+(bp[0]||"")+'"><span>/</span><input id="b2" type="number" inputmode="numeric" placeholder="Onder, bijv. 80" aria-label="Onderdruk" value="'+(bp[1]||"")+'"></div><p id="mh" role="status" style="margin:8px 0 0;font-size:14px">'+bpMsg(d)+'</p></div>';
+ return h}
 function viewV(){
- var d=day(sel),isT=sel===today,h="",A=tab==="a";
- var ws=weekStats(),max=S.goal.max;
- if(!A&&painWarn()) h+='<div class="msg w"><b>Luister naar je lichaam.</b> Je meldt een paar dagen klachten. Neem een rustdag of kies iets zachts (wandelen, rekken).</div>';
- else h+='<div class="msg">'+bem(A)+'</div>';
- if(isT&&A)h+='<button class="btn pri" id="wbtn" style="width:100%;margin-bottom:12px">🕓 Ik heb zin in alcohol</button>';
+ var d=day(sel),isT=sel===today,h="";
+ var ws=weekStats();
+ if(painWarn()) h+='<div class="msg w"><b>Luister naar je lichaam.</b> Je meldt een paar dagen klachten. Neem een rustdag of kies iets zachts (wandelen, rekken).</div>';
+ else if(!S.stop)h+='<div class="msg">'+bem()+'</div>';
+ if(isT)h+=perHtml();
  h+='<div class="row" style="margin-bottom:10px"><button class="btn" id="pv">←</button><div style="text-align:center"><h1 style="margin:0">'+(isT?"Vandaag":sel===shift(today,-1)?"Gisteren":dl(sel).split(" ")[0].replace(/^./,function(c){return c.toUpperCase()}))+'</h1><small>'+dl(sel)+'</small></div><button class="btn" id="nx"'+(isT?" disabled":"")+'>→</button></div>';
- if(!A)h+=sec('Door de dag heen');
- if(d.g&&!A)h+='<div class="card" style="border-color:var(--ac)"><h2>🎯 Doel voor '+(isT?"vandaag":"deze dag")+'</h2>'+goalsHtml(d)+'</div>';
- if(!A){
- h+='<div class="card"><h2>⚖️ Gewicht</h2><div class="row" style="gap:8px"><input id="wt" type="number" inputmode="decimal" step="0.1" placeholder="Gewicht (optioneel)" value="'+(d.w||"")+'"><span>kg</span></div><small>Wegen hoeft niet elke dag. 1–2 keer per week op dezelfde tijd is genoeg.</small></div>';
+ h+=dagcheck(d);
+ if(d.g)h+='<div class="card" style="border-color:var(--ac)"><h2>🎯 Doel voor '+(isT?"vandaag":"deze dag")+'</h2>'+goalsHtml(d)+'</div>';
+ h+='<button class="btn" id="more" aria-expanded="'+MORE+'" style="width:100%;margin-bottom:12px">'+(MORE?"Minder tonen ▴":"Meer invullen ▾")+'</button>';
+ if(!MORE)return h;
+ h+=sec('Door de dag heen');
  var mo=d.mo||(d.mo={s:null,f:null,o:null});
  h+='<div class="card"><h2>🌅 Ochtend</h2>';
  [["s","Hoe heb je geslapen?",["Slecht","Redelijk","Goed"]],["f","Hoe fit voel je je?",["Moe","Gaat wel","Fit"]],["o","Hoe is je oor?",["Geen last","Wat last","Veel last"]]].forEach(function(q){h+='<label>'+q[1]+'</label><div class="seg" data-q="'+q[0]+'">';(q[0]==="s"||q[0]==="f"?[2,1,0]:[0,1,2]).forEach(function(i){var o=q[2][i];h+='<button data-v="'+i+'" class="'+(mo[q[0]]===i?"on"+((q[0]==="o"&&i>0)||(q[0]!=="o"&&i===0)?" w":""):"")+'">'+o+'</button>'});h+='</div>'});
@@ -182,28 +190,8 @@ if(isT){h+='<div class="card"><h2>🙂 Hoe voel je je nu?</h2><div class="seg" i
  h+='<label>Hoe voelen je lijf en gewrichten?</label><div class="seg" id="pn">';
  ["Goed","Wat moeizaam","Wat pijnlijk"].forEach(function(o,i){h+='<button data-p="'+i+'" class="'+(d.p===i?"on"+(i?" w":""):"")+'">'+o+'</button>'});
  h+='</div><input id="pt" type="text" maxlength="200" placeholder="Toelichting (optioneel), bijv. waar of wanneer" style="margin-top:8px" value="'+esc(d.pn||"")+'"><div style="margin-top:12px"><small>Deze week: '+ws.mins+' van '+(S.goal.mv||150)+' min</small><div style="height:8px;background:var(--bd);border-radius:4px;margin-top:4px"><div style="height:8px;border-radius:4px;background:var(--ac);width:'+Math.min(100,Math.round(ws.mins/(S.goal.mv||150)*100))+'%"></div></div></div></div>';
- }
- if(A){
-h+='<div class="card"><h2>🍷 Alcohol</h2><label style="margin-top:0">Hoeveel glazen vandaag?</label><div class="seg">';
- var cur=d.ac!=null?d.ac:(d.l&&d.a>0?(d.a<=1?1:d.a<=3?2:d.a<=5?3:4):null);
- ["Geen","1","2–3","4–5","Meer dan 5"].forEach(function(o,i){h+='<button data-ac="'+i+'" class="'+(cur===i?"on":"")+'">'+o+'</button>'});
- h+='</div>';
- h+='<p class="sub" style="text-align:center;margin:8px 0 0">Deze week: ongeveer '+nl(ws.g)+' van max '+max+' glazen · '+ws.dry+' alcoholvrije dagen</p></div>';
-h+='<div class="card"><h2>🕰️ Wanneer had je zin of dronk je?</h2><label style="margin-top:0">Wanneer of waar?</label><small style="display:block;margin:2px 0 6px">Tik 1× voor zin gehad, niet gedronken, 2× voor gedronken, 3× om uit te zetten.</small><div class="seg mini" id="mo" style="flex-wrap:wrap">';
- var cm=moments(d),zm=zmom(d);MO.forEach(function(o){var dk=cm.indexOf(o)>=0,zn=zm.indexOf(o)>=0;h+='<button data-m="'+o+'" class="'+(dk?"on dr":zn?"on zin":"")+'">'+o+(dk?" · gedronken":zn?" · zin, niet gedronken":"")+'</button>'});
- h+='</div>';if(cm.length&&!(d.a>0))h+='<small style="display:block;margin-top:6px">Vergeet niet het aantal glazen hierboven in te vullen.</small>';
- if(d.a>0){h+='<label>Wat was de reden?</label><div class="seg mini" id="rz" style="flex-wrap:wrap">';var rn=reasons(d);RE.forEach(function(o){h+='<button class="'+(rn.indexOf(o)>=0?"on":"")+'">'+o+'</button>'});h+='</div>'}
- h+='<input id="ct" type="text" maxlength="200" placeholder="Toelichting (optioneel)" style="margin-top:8px" value="'+esc(d.ct||"")+'"></div>';
- h+='<div class="card"><h2>🔥 Zin in alcohol</h2><div class="row"><input id="zn" type="range" min="0" max="10" step="1" style="padding:0;border:0;background:none" value="'+(d.z==null?0:d.z)+'"><b id="zv" style="min-width:30px;text-align:right">'+(d.z==null?"–":d.z)+'</b></div><small>0 = geen zin, 10 = heel sterke drang. Ook op alcoholvrije dagen goed om bij te houden.</small></div>';
-h+='<div class="card"><h2>🧰 Mijn lijstje voor als ik zin heb</h2><small>Dit zie je tijdens de wachttijd.</small>';
- alts().forEach(function(x,i){h+='<div class="row" style="padding:6px 0;border-top:1px solid var(--bd);margin-top:6px"><span>'+esc(x)+'</span><button class="btn" data-ad="'+i+'" style="padding:2px 10px">×</button></div>'});
- h+='<div class="row" style="margin-top:10px;gap:8px"><input id="ai" type="text" maxlength="60" placeholder="Voeg iets toe…"><button class="btn pri" id="aa" style="white-space:nowrap">Toevoegen</button></div></div>';
- }
- if(!A){
-var al=alData(d);
- h+='<div class="card"><h2>🍷 Alcohol '+(isT?"vandaag":"op deze dag")+'</h2><div style="white-space:pre-wrap">'+esc(alText(al.t,al.cur))+'</div></div>';
  var nn=d.n||[];
- if(nn.length){h+='<div class="card"><h2>📝 Je dag</h2>';nn.slice().reverse().forEach(function(e,i){var ix=nn.length-1-i;h+='<div style="'+(i?'border-top:1px solid var(--bd);margin-top:8px;':'')+'padding-top:8px"><div class="row"><small>'+(e.dp?e.dp+" ":"")+e.t+(e.m!=null?" · "+["Niet lekker","Oké","Goed"][e.m]:"")+(e.h?" · moeilijk moment":"")+(e.r&&e.r.length?" · "+e.r.map(function(l){var q=e.rp&&e.rp[l];return l+(q==="+"?" (+)":q==="-"?" (−)":"")}).join(", "):"")+'</small><button class="btn" data-del="'+ix+'" style="padding:2px 10px">×</button></div>'+(e.x?'<div style="white-space:pre-wrap">'+esc(e.x)+'</div>':'')+'</div>'});h+='</div>'}
+ if(nn.length){h+='<div class="card"><h2>📝 Je dag</h2>';nn.slice().reverse().forEach(function(e,i){var ix=nn.length-1-i;h+='<div style="'+(i?'border-top:1px solid var(--bd);margin-top:8px;':'')+'padding-top:8px"><div class="row"><small>'+(e.q?"Terugblik":(e.dp?e.dp+" ":"")+e.t)+(e.m!=null?" · "+(e.q?["Minder","Gewoon","Fijn"]:["Niet lekker","Oké","Goed"])[e.m]:"")+(e.h?" · moeilijk moment":"")+(e.r&&e.r.length?" · "+e.r.map(function(l){var q=e.rp&&e.rp[l];return l+(q==="+"?" (+)":q==="-"?" (−)":"")}).join(", "):"")+'</small><button class="btn" data-del="'+ix+'" style="padding:2px 10px">×</button></div>'+(e.x?'<div style="white-space:pre-wrap">'+esc(e.x)+'</div>':'')+'</div>'});h+='</div>'}
  var ps=Array.isArray(d.pos)?d.pos:[];
  h+='<div class="card"><h2>🌟 Drie positieve dingen van deze dag</h2>';
  [0,1,2].forEach(function(i){h+='<input class="pos" data-pi="'+i+'" type="text" maxlength="200" placeholder="'+(i+1)+'." value="'+esc(ps[i]||"")+'" style="'+(i?'margin-top:8px':'')+'">'});
@@ -213,8 +201,7 @@ var al=alData(d);
  h+='<div class="card" style="border-color:var(--ac)"><h2>📌 Doel voor '+(isT?"morgen":fmt(shift(sel,1)))+'</h2><div class="seg" style="flex-wrap:wrap;margin-bottom:8px" id="qg">';
  CH.forEach(function(o){h+='<button style="flex:1 1 45%" class="'+(np.indexOf(o)>=0?"on":"")+'">'+o+'</button>'});
  h+='</div><input id="ng" type="text" maxlength="80" placeholder="Of typ je eigen doel…" value="'+esc(np.filter(function(x){return CH.indexOf(x)<0}).join(" + "))+'"><small>Tik meerdere doelen aan als je wilt. Morgen zie je het bovenaan en vink je af of het gelukt is.</small></div>';
- }
- if(!A)h+='<div id="svd" class="msg" style="display:'+(d.l?"block":"none")+';text-align:center;margin-top:14px">✓ Alles is opgeslagen</div>';
+ h+='<div id="svd" class="msg" style="display:'+(d.l?"block":"none")+';text-align:center;margin-top:14px">✓ Alles is opgeslagen</div>';
  return h}
 
 function lineChart(){
@@ -232,41 +219,40 @@ function lineChart(){
 function barChart(){
  var ds=last(14),mx=Math.max(3,Math.max.apply(null,ds.map(function(k){return S.days[k]?S.days[k].a:0})));
  var s='<svg viewBox="0 0 320 110">';
- ds.forEach(function(k,i){var d=S.days[k],x=8+i*22,l=d&&d.l&&ok(k),a=l?d.a:0,hh=a?a/mx*70:4;
+ ds.forEach(function(k,i){var d=S.days[k],x=8+i*22,u=drank(k)&&!aok(k),l=(u||aok(k))&&ok(k),a=l?(u?1:d.a):0,hh=a?a/mx*70:4;
   s+='<rect x="'+x+'" y="'+(80-hh)+'" width="16" height="'+hh+'" rx="3" fill="'+(!l?"var(--bd)":a?"var(--wa)":"var(--ac)")+'"/>';
   s+='<text x="'+(x+8)+'" y="95" font-size="9" text-anchor="middle" fill="var(--mu)">'+DAG[P(k).getDay()]+'</text>';
 });
- return s+'</svg><small>Kleine staaf = alcoholvrij · hogere staaf = meer glazen · grijs = niet ingevuld</small>'}
+ return s+'</svg><small>Kleine staaf = alcoholvrij · hogere staaf = meer glazen · grijs = niet ingevuld · aantal glazen onbekend = lage staaf</small>'}
 
 function inzicht(){var c={},zc={},rc={},lo=[0,0],ot=[0,0];
  Object.keys(S.days).forEach(function(k){var d=S.days[k];moments(d).forEach(function(m){c[m]=(c[m]||0)+1});zmom(d).forEach(function(m){zc[m]=(zc[m]||0)+1});if(!d.l)return;
   if(d.a>0){reasons(d).forEach(function(m){rc[m]=(rc[m]||0)+1})}
-  var m=dm(d);if(m!=null){if(m<0.75){lo[0]+=d.a;lo[1]++}else{ot[0]+=d.a;ot[1]++}}});
+  var m=aok(k)?dm(d):null;if(m!=null){if(m<0.75){lo[0]+=d.a;lo[1]++}else{ot[0]+=d.a;ot[1]++}}});
  var s='<div class="card"><h2>Patronen</h2>',ks=Object.keys(c).sort(function(a,b){return c[b]-c[a]});
  var mk={};Object.keys(c).forEach(function(k){mk[k]=1});Object.keys(zc).forEach(function(k){mk[k]=1});ks=Object.keys(mk).sort(function(a,b){return((c[b]||0)+(zc[b]||0))-((c[a]||0)+(zc[a]||0))});
  if(ks.length){s+='<small>Momenten waarop je zin had of dronk (aantal dagen):</small>';ks.slice(0,5).forEach(function(k){var z=zc[k]||0,g=c[k]||0;s+='<div style="border-top:1px solid var(--bd);padding:6px 0;margin-top:6px"><b>'+esc(k)+'</b> · '+(z+g)+(z+g>1?' dagen':' dag')+'<br><small>'+[z?z+'× zin, niet gedronken':'',g?g+'× gedronken':''].filter(Boolean).join(' · ')+'</small></div>'})}
- else s+='<small>Noteer per dag het moment waarop je zin had of dronk, dan verschijnt hier je lastigste situatie.</small>';
  var kr=Object.keys(rc).sort(function(a,b){return rc[b]-rc[a]});if(kr.length){s+='<br><small>Vaakst genoemde redenen (aantal dagen):</small><br>';kr.slice(0,3).forEach(function(k){s+='<span class="badge got">'+k+': '+rc[k]+'</span>'})}
  if(lo[1]>=2&&ot[1]>=2)s+='<p style="margin:10px 0 0">Op dagen dat je je niet lekker voelde dronk je gemiddeld <b>'+nl(lo[0]/lo[1])+'</b> glazen, anders <b>'+nl(ot[0]/ot[1])+'</b>.</p>';
  var wo=(S.waits||[]).filter(function(w){return ok(w.k)}),wn=wo.filter(function(w){return w.r==="over"}).length;
  if(wo.length)s+='<p style="margin:10px 0 0">Wachtknop gebruikt: <b>'+wo.length+'</b> keer. Zin voorbijgegaan: <b>'+wn+'</b>. Toch iets gedronken: <b>'+(wo.length-wn)+'</b>.</p>';
  var kc=[0,0,0],kt=0,zs=0,zq=0;Object.keys(S.days).forEach(function(k){var d=S.days[k];if(!d.l||!ok(k))return;if(d.a>0&&d.k!=null&&d.k!==1){kc[d.k]+=d.a;kt+=d.a}if(d.z!=null){zs+=d.z;zq++}});
  if(zq>0)s+='<p style="margin:10px 0 0">Gemiddelde zin in alcohol: <b>'+nl(zs/zq)+'</b> van 10.</p>';
- var sd=[0,0],sw=[0,0];Object.keys(S.days).forEach(function(k){var m=S.days[k].mo,p=S.days[shift(k,-1)];if(m&&m.s!=null&&p&&p.l){var t=p.a>0?sd:sw;t[0]+=m.s;t[1]++}});
+ var sd=[0,0],sw=[0,0];Object.keys(S.days).forEach(function(k){var m=S.days[k].mo,p=S.days[shift(k,-1)];if(m&&m.s!=null&&aok(shift(k,-1))){var t=p.a>0?sd:sw;t[0]+=m.s;t[1]++}});
  if(sd[1]>=2&&sw[1]>=2)s+='<p style="margin:10px 0 0">Slaapscore (0–2) na een avond met alcohol: <b>'+nl(sd[0]/sd[1])+'</b>, zonder alcohol: <b>'+nl(sw[0]/sw[1])+'</b>.</p>';
  var dp={ochtend:[0,0],middag:[0,0],avond:[0,0]},mv=[0,0],mq=[0,0],sl=[0,0],sg=[0,0];
- Object.keys(S.days).forEach(function(k){var d=S.days[k];if(!ok(k))return;(d.n||[]).forEach(function(e){if(e.m!=null&&dp[e.dp]){dp[e.dp][0]+=e.m;dp[e.dp][1]++}});var m=dm(d);if(m==null)return;var t=d.m>0?mv:mq;t[0]+=m;t[1]++;if(d.mo&&d.mo.s!=null){var u=d.mo.s===0?sl:sg;u[0]+=m;u[1]++}});
+ Object.keys(S.days).forEach(function(k){var d=S.days[k];if(!ok(k))return;(d.n||[]).forEach(function(e){if(!e.q&&e.m!=null&&dp[e.dp]){dp[e.dp][0]+=e.m;dp[e.dp][1]++}});var m=dm(d);if(m==null)return;var t=d.m>0?mv:mq;t[0]+=m;t[1]++;if(d.mo&&d.mo.s!=null){var u=d.mo.s===0?sl:sg;u[0]+=m;u[1]++}});
  var pd=["ochtend","middag","avond"].filter(function(x){return dp[x][1]>=2}).map(function(x){return x+" "+nl(dp[x][0]/dp[x][1])});
  if(pd.length)s+='<p style="margin:10px 0 0">Gemiddelde stemming (0 = niet lekker, 2 = goed): '+pd.join(" · ")+'.</p>';
  if(mv[1]>=2&&mq[1]>=2)s+='<p style="margin:10px 0 0">Op dagen dat je bewoog was je stemming gemiddeld <b>'+nl(mv[0]/mv[1])+'</b>, op dagen zonder beweging <b>'+nl(mq[0]/mq[1])+'</b>.</p>';
  if(sl[1]>=2&&sg[1]>=2)s+='<p style="margin:10px 0 0">Na een slechte nacht was je stemming gemiddeld <b>'+nl(sl[0]/sl[1])+'</b>, na een betere nacht <b>'+nl(sg[0]/sg[1])+'</b>.</p>';
+ if(s.slice(-17)==='<h2>Patronen</h2>')s+='<small>Vul een paar dagen in, dan zie je hier wat opvalt.</small>';
  var tp={};Object.keys(S.days).forEach(function(k){var d=S.days[k];if(!ok(k))return;(d.n||[]).forEach(function(e){(e.r||[]).forEach(function(l){var t=tp[l]=tp[l]||{n:0,p:0,m:0,u:0,ms:0,mc:0,ds:{}};t.n++;var q=e.rp&&e.rp[l];if(q==="+")t.p++;else if(q==="-")t.m++;else t.u++;if(e.m!=null){t.ms+=e.m;t.mc++}t.ds[k]=1})})});
  var tk=Object.keys(tp).sort(function(a,b){return tp[b].n-tp[a].n});
- if(tk.length){s+='<h2 style="margin-top:14px">Wat speelt mee</h2>';tk.forEach(function(l){var t=tp[l],zs2=0,zc2=0,as2=0,ac2=0;Object.keys(t.ds).forEach(function(k){var d=S.days[k];if(d.z!=null){zs2+=d.z;zc2++}if(d.l){as2+=d.a;ac2++}});
+ if(tk.length){s+='<h2 style="margin-top:14px">Wat speelt mee</h2>';tk.forEach(function(l){var t=tp[l],zs2=0,zc2=0,as2=0,ac2=0;Object.keys(t.ds).forEach(function(k){var d=S.days[k];if(d.z!=null){zs2+=d.z;zc2++}if(aok(k)){as2+=d.a;ac2++}});
   s+='<div style="border-top:1px solid var(--bd);padding:6px 0"><b>'+esc(l)+'</b> · '+t.n+'×<br><small>'+[t.p?"+"+t.p+" positief":"",t.m?"−"+t.m+" negatief":"",t.u?t.u+" neutraal":""].filter(Boolean).join(" · ")+(t.mc?" · stemming "+nl(t.ms/t.mc)+" van 2":"")+(zc2?" · zin in alcohol "+nl(zs2/zc2)+" van 10":"")+(ac2?" · gemiddeld "+nl(as2/ac2)+" glazen":"")+'</small></div>'});
   s+='<small>Gemiddelden zijn van de notities of dagen waarbij je dit onderwerp koos. Oudere notities zonder + of − tellen als neutraal.</small>'}
  var rec=[];Object.keys(S.days).sort().forEach(function(k){(S.days[k].n||[]).forEach(function(e){rec.push({k:k,e:e})})});
- if(rec.length){s+='<h2 style="margin-top:14px">Laatste notities</h2>';rec.slice(-4).reverse().forEach(function(r){s+='<div style="border-top:1px solid var(--bd);padding:6px 0"><small>'+fmt(r.k)+' '+r.e.t+(r.e.h||r.e.m===0?' · 😟':'')+'</small><div style="white-space:pre-wrap">'+esc(r.e.x)+'</div></div>'})}
  if(true){s+='<h2 style="margin-top:14px">Samenvatting van je voortgang</h2><small style="display:block;margin-bottom:6px">Vink aan wat je wilt meenemen en tik op een periode. De tekst wordt gekopieerd: plak hem in een chat met Claude voor je samenvatting.</small><div class="seg mini" style="flex-wrap:wrap;margin-bottom:10px">';SCL.forEach(function(o){s+='<button data-sc="'+o[0]+'" class="'+(scOn(o[0])?"on":"")+'">'+(scOn(o[0])?"✓ ":"")+o[1]+'</button>'});s+='</div><div class="seg mini" style="flex-wrap:wrap">';[["g","Gisteren"],["w","Afgelopen 7 dagen"],["m","Afgelopen maand"]].forEach(function(o){s+='<button data-sm="'+o[0]+'" class="'+(SP===o[0]?"on":"")+'">'+o[1]+'</button>'});s+='</div>';
   if(SL&&SL.k===SP)s+='<small style="display:block;margin-top:10px">'+SL.msg+'</small>';
   else if(SP&&SX[SP])s+='<div class="msg" style="margin-top:10px;white-space:pre-wrap">'+fmtSum(SX[SP].t)+'</div><button class="btn" data-sm="'+SP+'" data-re="1" style="margin-top:2px">Opnieuw maken</button> <button class="btn" data-clr="1" style="margin-top:2px">Wis samenvatting</button>';
@@ -276,16 +262,17 @@ function viewP(){
  var ws=weekStats(),w=weights(),g=S.goal,h='<h1>Jouw voortgang</h1><p class="sub">De laatste 7 dagen en je totaal</p>';
  var diff=w.length>1?w[w.length-1].w-w[0].w:null,cur=w.length?w[w.length-1].w:null;
  h+='<div class="grid" style="margin-bottom:12px">';
- h+='<div class="stat"><b>'+streak()+'</b><span>alcoholvrije dagen op rij</span></div>';
- h+='<div class="stat"><b>'+nl(ws.g)+' / '+g.max+'</b><span>glazen deze week</span></div>';
+ h+='<div class="stat"><b>'+ws.dry+' van 7</b><span>dagen alcoholvrij deze week</span></div>';
+ var pp=per();h+=pp&&pp.nr>=1?'<div class="stat"><b>'+pp.g+' van '+pp.n+'</b><span>dagen van je periode gelukt</span></div>':'<div class="stat"><b>'+nl(ws.g)+' / '+g.max+'</b><span>glazen deze week</span></div>';
  h+='<div class="stat"><b>'+(diff===null?"–":(diff>0?"+":"")+nl(diff)+" kg")+'</b><span>gewicht sinds start</span></div>';
  h+='<div class="stat"><b>'+ws.mins+' / '+(g.mv||150)+' min</b><span>beweging deze week</span></div></div>';
  if(cur&&g.target)h+='<div class="msg">Nog <b>'+nl(Math.max(0,cur-g.target))+' kg</b> tot je doel van '+nl(g.target)+' kg. Een rustig tempo van 0,25 tot 0,5 kg per week is gezond en houd je beter vol.</div>';
+ h+=vgl()+slaapW()+notes();
  h+='<div class="card"><h2>Gewicht</h2>'+lineChart()+'</div>';
  h+='<div class="card"><h2>Alcohol, laatste 14 dagen</h2>'+barChart()+'</div>';
  h+=inzicht();
- var allDry=Object.keys(S.days).filter(function(k){return ok(k)&&S.days[k].l&&S.days[k].a===0}).length;
- var B=[["🌱 Eerste alcoholvrije dag",allDry>=1],["🔥 3 dagen op rij",streak()>=3],["🏅 7 dagen op rij",streak()>=7],["🍃 Week binnen je doel",ws.g<=g.max&&last(7).filter(function(k){return S.days[k]&&S.days[k].l}).length>=5],["🚶 Beweegdoel van de week gehaald",ws.mins>=(g.mv||150)],["⚖️ 1 kg kwijt",diff!==null&&diff<=-1],["💪 10 alcoholvrije dagen totaal",allDry>=10],["🎯 5 dagdoelen gehaald",Object.keys(S.days).reduce(function(n,k){return n+gdone(S.days[k]).length},0)>=5]];
+ var allDry=Object.keys(S.days).filter(dry).length;
+ var B=[["🌱 Eerste alcoholvrije dag",allDry>=1],["🔥 3 dagen op rij",bestRun()>=3],["🏅 7 dagen op rij",bestRun()>=7],["🍃 Week binnen je doel",ws.g<=g.max&&last(7).filter(aok).length>=5],["🚶 Beweegdoel van de week gehaald",ws.mins>=(g.mv||150)],["⚖️ 1 kg kwijt",diff!==null&&diff<=-1],["💪 10 alcoholvrije dagen totaal",allDry>=10],["🎯 5 dagdoelen gehaald",Object.keys(S.days).reduce(function(n,k){return n+gdone(S.days[k]).length},0)>=5]];
  h+='<div class="card"><h2>Mijlpalen</h2>';B.forEach(function(b){h+='<span class="badge'+(b[1]?" got":"")+'">'+b[0]+'</span>'});
  return h+'</div>'}
 
@@ -299,35 +286,39 @@ function viewI(){var g=S.goal;
  +'<small>Ter info: de Gezondheidsraad adviseert om geen alcohol te drinken, of anders maximaal 1 glas per dag. Elke stap minder is winst. Bouw rustig af.</small>'
  +'<button class="btn pri" id="gs" style="width:100%;margin-top:12px">Opslaan</button></div>'
  +'<div class="card"><h2>Weergave</h2><div class="seg">'+[["auto","Automatisch"],["light","Licht"],["dark","Donker"]].map(function(o){return '<button data-th="'+o[0]+'" class="'+(TH===o[0]?"on":"")+'">'+o[1]+'</button>'}).join("")+'</div><small style="display:block;margin-top:8px">Automatisch volgt de instelling van je apparaat. Je keuze wordt alleen op dit apparaat onthouden.</small></div>'
+  +'<div class="card"><h2>Periode zonder alcohol</h2><label for="p1">Begindatum</label><input id="p1" type="date" value="'+(S.stop?S.stop.s:today)+'"><label for="p2">Aantal dagen</label><input id="p2" type="number" inputmode="numeric" min="1" max="366" value="'+(S.stop?S.stop.n:30)+'"><button class="btn pri" id="psv" style="width:100%;margin-top:12px">Periode opslaan</button></div>'
   +'<div class="card"><h2>Gegevens exporteren</h2><small style="display:block;margin-bottom:10px">Sla een kopie van al je gegevens op als bestand. Handig als reservekopie en om later je gegevens mee te nemen naar een andere plek. Er staan gezondheidsgegevens in, bewaar het bestand dus op een veilige plek.</small><button class="btn" id="ex">Exporteer mijn gegevens</button><small id="exm" style="display:block;margin-top:8px"></small></div>'
   +'<div class="card"><h2>Gegevens importeren</h2><small style="display:block;margin-bottom:10px">Kies een exportbestand om je gegevens terug te zetten. Dit vervangt wat er nu in de app staat.</small><button class="btn" id="im">Kies exportbestand</button><input type="file" id="imf" accept=".json,application/json" style="display:none"><small id="imm" style="display:block;margin-top:8px"></small></div>'
   +'<div class="card"><h2>Account</h2><small style="display:block;margin-bottom:10px">Ingelogd als <b>'+esc(GK.mail||"…")+'</b>. <span id="gks">'+esc(GK.st)+'</span></small><button class="btn" id="lo">Uitloggen</button></div>'
   +'<div class="card"><h2>Tips</h2><small>• Plan elke week een paar vaste alcoholvrije dagen.<br>• Zet een alcoholvrij alternatief klaar (0.0, kruidenthee, bruiswater met citroen).<br>• Wissel zwaardere sporten (hardlopen, sportschool) af met rustiger bewegen, zoals wandelen en fietsen.<br>• Bouw beweging langzaam op en neem na een zware dag een rustdag.</small></div>'}
 
 function render(){var a=document.getElementById("app");
- a.innerHTML=tab==="v"||tab==="a"?viewV():tab==="p"?viewP():viewI();
+ a.innerHTML=tab==="v"?viewV():tab==="p"?viewP():viewI();
  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab)});bind()}
 function $(i){return document.getElementById(i)||{}}
 function bind(){
- if(tab==="v"||tab==="a"){var d=day(sel);
+ if(tab==="v"){var d=day(sel);
   $("pv").onclick=function(){sel=shift(sel,-1);render()};$("nx").onclick=function(){if(sel<today){sel=shift(sel,1);render()}};
   document.querySelectorAll("[data-q] button").forEach(function(b){b.onclick=function(){var q=b.parentNode.dataset.q,m=d.mo||(d.mo={});m[q]=m[q]===+b.dataset.v?null:+b.dataset.v;save();render()}});
-  document.querySelectorAll("[data-ac]").forEach(function(b){b.onclick=function(){var c=+b.dataset.ac;d.ac=c;d.a=[0,1,2.5,4.5,6][c];d.l=true;save();render()}});
-  $("wt").onchange=function(){var v=parseFloat(this.value.replace(",","."));d.w=v>0?v:null;d.l=true;save()};
+  document.querySelectorAll("[data-ac]").forEach(function(b){b.onclick=function(){sv();var c=+b.dataset.ac;d.dk=c>0?1:0;d.ac=c;d.a=[0,1,2.5,4.5,6][c];d.l=true;save();render()}});
+  if($("more"))$("more").onclick=function(){sv();MORE=!MORE;render()};
+  $("pgo").onclick=function(){if(!$("ps").value)return;sv();S.stop={s:$("ps").value,n:30};save();render()};
+  $("pzie").onclick=function(){sv();tab="p";render();window.scrollTo(0,0)};
+  $("pmore").onclick=function(){sv();S.stop.n+=30;save();render()};
+  document.querySelectorAll("[data-dk]").forEach(function(b){b.onclick=function(){sv();if(b.dataset.dk==="1"){if(!(d.dk||d.a>0)){d.dk=1;d.ac=null;d.a=0}}else{d.dk=0;d.ac=0;d.a=0}d.l=true;save();render()}});
+  document.querySelectorAll("[data-en]").forEach(function(b){b.onclick=function(){sv();var v=+b.dataset.en;d.en=d.en===v?null:v;save();render()}});
+  $("ss").onchange=function(){var v=parseInt(this.value),g=v>=0&&v<=100;d.ss=g?v:null;$("mh").textContent=this.value!==""&&!g?"Een slaapscore ligt tussen 0 en 100.":bpMsg(d);save()};
+  ["b1","b2"].forEach(function(id,i){$(id).onchange=function(){var v=parseInt(this.value),b=(d.bp||[null,null]).slice();b[i]=v>=30&&v<=300?v:null;d.bp=b[0]||b[1]?b:null;$("mh").textContent=bpMsg(d);save()}});
+  document.querySelectorAll("[data-dm]").forEach(function(b){b.onclick=function(){sv();var v=+b.dataset.dm,i=qi(d);d.n=d.n||[];if(i<0)d.n.push({t:"",dp:"",x:"",h:false,m:v,r:[],rp:{},q:1});else if(d.n[i].m!==v)d.n[i].m=v;else if(d.n[i].x)d.n[i].m=null;else d.n.splice(i,1);save();render()}});
+  var wy=$("wy");if(wy.tagName){var gr=function(){wy.style.height="auto";wy.style.height=Math.max(92,wy.scrollHeight+2)+"px"};gr();
+   wy.oninput=function(){gr();var i=qi(d),v=this.value.trim()?this.value:"";d.n=d.n||[];if(i<0){if(v)d.n.push({t:"",dp:"",x:v,h:false,m:null,r:[],rp:{},q:1})}else{d.n[i].x=v;if(!v&&d.n[i].m==null)d.n.splice(i,1)}save()}}
+  $("wt").onchange=function(){var v=parseFloat(this.value.replace(",","."));d.w=v>0?v:null;save()};
   $("mt").onchange=function(){d.t=this.value;d.l=true;save()};
   $("pt").onchange=function(){d.pn=this.value.trim();d.l=true;save()};
-  document.querySelectorAll("[data-ad]").forEach(function(b){b.onclick=function(){S.alt=alts().slice();S.alt.splice(+b.dataset.ad,1);save();render()}});
-  $("aa").onclick=function(){var v=$("ai").value.trim();if(!v)return;S.alt=alts().slice();S.alt.push(v);save();render()};
-  if($("wbtn"))$("wbtn").onclick=wOpen;
-  $("zn").oninput=function(){$("zv").textContent=this.value};
-  $("zn").onchange=function(){d.z=+this.value;d.l=true;save()};
-  $("ct").onchange=function(){d.ct=this.value.trim();d.l=true;save()};
-  document.querySelectorAll("#mo button").forEach(function(b){b.onclick=function(){mig(d);var m=b.dataset.m;d.zm=Array.isArray(d.zm)?d.zm:[];var di=d.cs.indexOf(m),zi=d.zm.indexOf(m);if(di>=0){d.cs.splice(di,1)}else if(zi>=0){d.zm.splice(zi,1);d.cs.push(m)}else{d.zm.push(m)}if(d.a>0)d.l=true;save();render()}});
-  document.querySelectorAll("#rz button").forEach(function(b){b.onclick=function(){mig(d);var i=d.rs.indexOf(b.textContent);if(i>=0)d.rs.splice(i,1);else d.rs.push(b.textContent);d.l=true;save();render()}});
   function sv(){var t=document.getElementById("nt");if(t)dr.x=t.value;var c=document.getElementById("nh");if(c)dr.h=c.checked}
   document.querySelectorAll("#sm button").forEach(function(b){b.onclick=function(){sv();dr.m=dr.m===+b.dataset.s?null:+b.dataset.s;render()}});
   document.querySelectorAll("#rs button").forEach(function(b){b.onclick=function(){sv();var l=b.dataset.rl;dr.rp=dr.rp||{};var i=dr.r.indexOf(l);if(i<0)dr.r.push(l);else{var q=dr.rp[l];if(!q)dr.rp[l]="+";else if(q==="+")dr.rp[l]="-";else{dr.r.splice(i,1);delete dr.rp[l]}}render()}});
-  $("mm").onchange=function(){d.m=Math.max(0,parseInt(this.value)||0);d.l=true;save()};
+  $("mm").onchange=function(){sv();d.m=Math.max(0,parseInt(this.value)||0);d.bv=1;d.l=true;save();render()};
   document.querySelectorAll("#pn button").forEach(function(b){b.onclick=function(){d.p=+b.dataset.p;d.l=true;save();render()}});
   var nd=day(shift(sel,1));
   $("na").onclick=function(){sv();if(dr.m==null&&!(dr.x||"").trim()){var hn=document.getElementById("nhint");if(hn)hn.textContent="Kies eerst een stemming of schrijf iets.";return}var rpx={};dr.r.forEach(function(l){if(dr.rp&&dr.rp[l])rpx[l]=dr.rp[l]});var t=new Date(),hh=t.getHours();(d.n=d.n||[]).push({t:String(hh).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0"),dp:hh<12?"ochtend":hh<18?"middag":"avond",x:(dr.x||"").trim(),h:dr.h,m:dr.m,r:dr.r.slice(),rp:rpx});dr={m:null,r:[],rp:{},x:"",h:false};save();render()};
@@ -341,6 +332,7 @@ function bind(){
   document.querySelectorAll("[data-sc]").forEach(function(b){b.onclick=function(){var c=b.dataset.sc;S.sc=S.sc||{};S.sc[c]=scOn(c)?0:1;SX={};SL=null;save();render()}});
   document.querySelectorAll("[data-clr]").forEach(function(b){b.onclick=function(){SX={};SP=null;SL=null;render()}})}
  if(tab==="i")document.querySelectorAll("[data-th]").forEach(function(b){b.onclick=function(){TH=b.dataset.th;try{localStorage.setItem("gezonde-koers-thema",TH)}catch(e){}applyTh();render()}});
+ if(tab==="i")$("psv").onclick=function(){if(!$("p1").value)return;S.stop={s:$("p1").value,n:Math.min(366,Math.max(1,parseInt($("p2").value)||30))};save();tab="v";sel=today;render()};
  if(tab==="i")$("ex").onclick=function(){var d=new Date(),o={app:"mijn-gezonde-koers",versie:1,geexporteerd:d.toISOString(),data:S},
   u=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:"application/json"})),a=document.createElement("a");
   a.href=u;a.download="gezonde-koers-export-"+K(d)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
@@ -356,9 +348,9 @@ function bind(){
  if(tab==="i")$("gs").onclick=function(){var f=function(i){var v=parseFloat($(i).value.replace(",","."));return v>0?v:null};
   S.goal.start=f("g1");S.goal.target=f("g2");S.goal.max=Math.max(0,parseInt($("g3").value)||0);S.goal.mv=Math.max(0,parseInt($("g5").value)||150);S.start=$("g4").value||"2026-11-09";save();tab="v";render()}}
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){if(tab==="p"&&b.dataset.t!=="p"){SX={};SP=null;SL=null}tab=b.dataset.t;render()}});
-document.addEventListener("keydown",function(e){var t=e.target;if(e.key!=="Enter"||e.isComposing||!t||t.tagName!=="INPUT")return;e.preventDefault();if(t.id==="ai"){var b=document.getElementById("aa");if(b)b.click();return}t.blur()});
+document.addEventListener("keydown",function(e){var t=e.target;if(e.key!=="Enter"||e.isComposing||!t||t.tagName!=="INPUT")return;e.preventDefault();t.blur()});
 
-function chk(){var n=K(new Date());if(n!==today){var was=sel===today;today=n;if(was)sel=n;if(!WT)render()}}
+function chk(){var n=K(new Date());if(n!==today){var was=sel===today;today=n;if(was)sel=n;render()}}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});window.addEventListener("focus",chk);setInterval(chk,60000);
 var L=lsGet();if(L&&L.days)S=L;if(S.sm){delete S.sm;save()}if(!S.goal.start&&!Object.keys(S.days).length)tab="i";render();
 </script>
